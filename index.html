@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>カブシワケ｜法人口座の株取引 仕訳ツール</title>
+<meta name="description" content="証券会社の取引履歴から、銘柄ごとの簿価と売却損益を計算し、会計ソフトに取り込める仕訳を作るツールです。事前登録を受け付けています。">
+<link rel="canonical" href="https://kabushiwake.github.io/">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="カブシワケ">
+<meta property="og:title" content="カブシワケ｜法人口座の株取引 仕訳ツール">
+<meta property="og:description" content="証券会社の取引履歴から、銘柄ごとの簿価と売却損益を計算し、会計ソフトに取り込める仕訳を作るツールです。事前登録を受け付けています。">
+<meta property="og:url" content="https://kabushiwake.github.io/">
+<meta property="og:image" content="https://kabushiwake.github.io/og.png">
+<meta property="og:locale" content="ja_JP">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#1a44b4">
+<style>
+:root{--b:#1a44b4;--b2:#14378f;--navy:#0f2256;--ink:#0f1a2e;--sub:#46506a;--faint:#6b7590;--line:#d8dfec;--line2:#e8ecf4;--pale:#f4f6fb;
+ --go:"Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic","Noto Sans JP","Noto Sans CJK JP",Meiryo,sans-serif}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{margin:0;font-family:var(--go);color:var(--ink);font-size:16px;line-height:1.85;background:#fff;word-break:auto-phrase;line-break:strict}
+a{color:var(--b);text-underline-offset:3px}
+a:focus-visible,summary:focus-visible{outline:3px solid #8fb0ff;outline-offset:3px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 32px}
+.nw{display:inline-block}.num{font-variant-numeric:tabular-nums}
+section[id],div[id]{scroll-margin-top:16px}
+
+header{border-bottom:1px solid var(--line2)}
+header .wrap{display:flex;align-items:center;justify-content:space-between;height:68px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:18px;letter-spacing:.05em;color:var(--ink);text-decoration:none}
+.logo span{display:inline-flex;width:30px;height:30px;border-radius:6px;background:var(--b);align-items:center;justify-content:center}
+.logo svg{width:20px;height:20px}
+nav{display:flex;align-items:center;gap:32px}
+nav a{color:var(--sub);font-size:14px;text-decoration:none}
+nav a:hover{color:var(--ink)}
+nav a.cta{color:#fff;background:var(--b);padding:8px 20px;border-radius:6px;font-weight:700}
+nav a.cta:hover,.btn:hover{background:var(--b2);color:#fff}
+
+.hero{background:var(--pale);padding:84px 0 92px;text-align:center}
+.status{margin:0;font-size:13.5px;font-weight:700;color:var(--b);display:inline-flex;align-items:center;gap:9px}
+.status::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--b)}
+h1{font-weight:700;font-size:clamp(2rem,4.7vw,3.3rem);line-height:1.32;letter-spacing:.015em;font-feature-settings:"palt";margin:18px 0 0}
+.lead{margin:24px auto 0;max-width:35em;font-size:17px;line-height:1.95;color:var(--sub)}
+.btn{display:inline-block;margin-top:34px;background:var(--b);color:#fff;font-weight:700;font-size:16px;padding:15px 44px;border-radius:6px;text-decoration:none;letter-spacing:.03em}
+.btn-note{margin:14px 0 0;font-size:13px;color:var(--faint)}
+
+.board{margin-top:68px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.86fr) minmax(0,1fr);text-align:left;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 30px 60px -30px rgba(15,34,86,.28),0 1px 2px rgba(15,34,86,.05);font-size:13.5px;line-height:1.5}
+.col{padding:26px 30px 30px;position:relative}
+.col+.col{border-left:1px solid var(--line)}
+.col.core{background:var(--b);color:#fff;border-left-color:var(--b)}
+.col.core+.col{border-left-color:var(--b)}
+.col:first-child{border-radius:9px 0 0 9px}.col:last-child{border-radius:0 9px 9px 0}
+.col+.col::before{content:"";position:absolute;left:-14px;top:30px;width:27px;height:27px;border-radius:50%;z-index:1;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 27 27'%3E%3Cpath d='M8 13.5h10.5M14.5 9.5l4 4-4 4' fill='none' stroke='%231a44b4' stroke-width='1.7'/%3E%3C/svg%3E");box-shadow:0 0 0 1px var(--line),0 2px 6px rgba(15,34,86,.14)}
+.col-h{margin:0 0 20px;padding-left:2px}
+.col-h b{display:block;font-size:15px;letter-spacing:.02em}
+.col-h small{display:block;font-size:12px;color:var(--faint);margin-top:2px}
+.core .col-h small{color:#c3d1f5}
+.col:nth-child(2) .col-h,.col:nth-child(3) .col-h{padding-left:12px}
+.col table{width:100%;border-collapse:collapse}
+.col th{font-weight:400;font-size:11.5px;color:var(--faint);text-align:left;padding:0 8px 7px 0;border-bottom:1px solid var(--line);white-space:nowrap}
+.col td{padding:10px 8px 10px 0;border-bottom:1px solid var(--line2);white-space:nowrap;vertical-align:top}
+.col .r{text-align:right;padding-right:0}
+.col-foot{margin:14px 0 0;font-size:12px;color:var(--faint)}
+.core dl{margin:0}
+.core .item{padding:11px 0 12px;border-top:1px solid rgba(255,255,255,.22)}
+.core .item:last-child{padding-bottom:0}
+.core dt{font-size:12px;color:#c3d1f5}
+.core dd{margin:1px 0 0}
+.core dd b{font-size:20px;letter-spacing:.01em;font-weight:700}
+.core dd span{display:block;color:#d6e0f8;font-size:12px;margin-top:1px}
+.board-note{margin:16px 2px 0;font-size:12px;color:var(--faint);text-align:right}
+
+.points{list-style:none;margin:26px auto 0;padding:0;width:fit-content;max-width:100%;text-align:left}
+.points li{position:relative;padding:5px 0 5px 30px;font-size:15.5px;font-weight:500}
+.points li::before{content:"";position:absolute;left:0;top:10px;width:18px;height:18px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Cpath d='M3.5 9.5l3.6 3.6 7.4-7.8' fill='none' stroke='%231a44b4' stroke-width='2'/%3E%3C/svg%3E")}
+.btns{margin-top:34px;display:flex;justify-content:center;gap:14px;flex-wrap:wrap}
+.btns .btn{margin-top:0}
+.btn.ghost{background:#fff;color:var(--b);box-shadow:inset 0 0 0 1.5px var(--b)}
+.btn.ghost:hover{background:#eaf0fc;color:var(--b2)}
+.local{margin-top:40px;display:grid;grid-template-columns:minmax(0,1.9fr) 150px minmax(0,1fr);align-items:stretch}
+.pc{background:#fff;border:1px solid var(--line);border-radius:10px;padding:24px 28px 28px}
+.srv{border:1.5px dashed #b4bfd6;border-radius:10px;padding:24px 26px;color:var(--faint);font-size:14.5px}
+.srv p{margin:0}
+.box-h{margin:0 0 16px!important;font-size:13.5px;font-weight:700;color:var(--ink)}
+.srv .box-h{color:var(--faint)}
+.pc-flow{display:flex;align-items:center;gap:10px}
+.pc-flow span{flex:1;text-align:center;font-size:14.5px;font-weight:700;padding:14px 8px;border-radius:6px;background:var(--pale);border:1px solid var(--line2);white-space:nowrap}
+.pc-flow span:nth-of-type(2){background:var(--b);border-color:var(--b);color:#fff}
+.pc-flow i{flex:none;width:18px;height:18px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Cpath d='M2.5 9h12M10 4.5L14.5 9 10 13.5' fill='none' stroke='%231a44b4' stroke-width='1.7'/%3E%3C/svg%3E")}
+.wall{position:relative;display:flex;align-items:center;justify-content:center}
+.wall::before{content:"";position:absolute;left:10px;right:10px;top:50%;border-top:1.5px dashed #b4bfd6}
+.wall span{position:relative;background:var(--pale);padding:4px 10px 4px 32px;font-size:13px;font-weight:700;color:var(--sub);white-space:nowrap}
+.wall span::before{content:"";position:absolute;left:8px;top:50%;margin-top:-9px;width:18px;height:18px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Ccircle cx='9' cy='9' r='7.2' fill='none' stroke='%2346506a' stroke-width='1.6'/%3E%3Cpath d='M4 14L14 4' stroke='%2346506a' stroke-width='1.6'/%3E%3C/svg%3E")}
+
+section{padding:96px 0}
+h2{font-weight:700;font-size:1.9rem;letter-spacing:.02em;line-height:1.45;font-feature-settings:"palt";margin:0}
+.h2-lead{margin:14px 0 0;color:var(--sub);max-width:34em}
+.split{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:64px;align-items:start}
+.tint{background:var(--pale)}
+.side-note{margin:18px 0 0;font-size:13.5px;color:var(--faint)}
+
+.cmp{width:100%;border-collapse:collapse;font-size:15px;line-height:1.75;margin-top:44px;border-bottom:1px solid var(--line)}
+.cmp th,.cmp td{padding:19px 24px;text-align:left;vertical-align:top;border-top:1px solid var(--line2)}
+.cmp thead th{font-size:13.5px;font-weight:700;color:var(--faint);border-top:0;padding-top:14px;padding-bottom:14px}
+.cmp thead th.ours{color:var(--b);background:var(--pale);border-top:3px solid var(--b)}
+.cmp tbody tr:first-child th,.cmp tbody tr:first-child td{border-top:1px solid var(--line)}
+.cmp tbody th{width:10em;white-space:nowrap;padding-left:0}
+.cmp td{color:var(--sub)}
+.cmp td.ours{background:var(--pale);color:var(--ink);font-weight:700;position:relative;padding-left:54px}
+.cmp td.ours::after{content:"";position:absolute;left:24px;top:24px;width:18px;height:18px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Cpath d='M3.5 9.5l3.6 3.6 7.4-7.8' fill='none' stroke='%231a44b4' stroke-width='2'/%3E%3C/svg%3E")}
+
+.spec{margin:0;background:#fff;border:1px solid var(--line);border-radius:10px;padding:4px 30px}
+.spec .row{display:grid;grid-template-columns:11em 1fr;gap:6px 24px;padding:20px 0;border-top:1px solid var(--line2)}
+.spec .row:first-child{border-top:0}
+.spec dt{font-size:14px;color:var(--faint);padding-top:1px}
+.spec dd{margin:0;font-weight:700}
+.spec dd small{display:block;font-weight:400;font-size:13.5px;color:var(--sub);margin-top:3px}
+.spec .later dd{font-weight:400;color:var(--sub)}
+
+.nots{list-style:none;margin:0;padding:0;border-bottom:1px solid var(--line)}
+.nots li{padding:20px 0;border-top:1px solid var(--line);display:grid;grid-template-columns:13em 1fr;gap:6px 24px}
+.nots b{font-weight:700}
+.nots span{color:var(--sub);font-size:15px}
+
+.reg{background:var(--navy);color:#fff;padding:92px 0}
+.reg .wrap{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:72px;align-items:start}
+.reg h2{color:#fff}
+.reg p{margin:16px 0 0;color:#cfd8ee}
+.reg ul{list-style:none;margin:26px 0 0;padding:0;border-top:1px solid rgba(255,255,255,.18)}
+.reg li{position:relative;padding:12px 0 12px 30px;color:#fff;font-size:15px;border-bottom:1px solid rgba(255,255,255,.18)}
+.reg li::before{content:"";position:absolute;left:2px;top:17px;width:18px;height:18px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Cpath d='M3.5 9.5l3.6 3.6 7.4-7.8' fill='none' stroke='%239db7ff' stroke-width='2'/%3E%3C/svg%3E")}
+.formwrap{align-self:start}
+.gform{display:block;width:100%;height:2080px;border:0;border-radius:10px;background:#fff}
+.form-alt{margin:14px 0 0!important;font-size:13.5px;color:#cfd8ee!important}
+.form-alt a{color:#fff}
+.reg .wrap>div:first-child{position:sticky;top:32px;align-self:start}
+.formbox{background:#fff;color:var(--faint);border-radius:10px;min-height:440px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:14px;line-height:1.9;padding:28px}
+
+.faq{border-bottom:1px solid var(--line)}
+details{border-top:1px solid var(--line)}
+summary{cursor:pointer;list-style:none;padding:20px 44px 20px 0;font-weight:700;position:relative}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"";position:absolute;right:4px;top:50%;width:18px;height:18px;margin-top:-9px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Cpath d='M2.5 9h13M9 2.5v13' fill='none' stroke='%231a44b4' stroke-width='1.6'/%3E%3C/svg%3E")}
+details[open] summary::after{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Cpath d='M2.5 9h13' fill='none' stroke='%231a44b4' stroke-width='1.6'/%3E%3C/svg%3E")}
+details p{margin:0;padding:0 44px 22px 0;color:var(--sub)}
+
+footer{background:#0a1430;color:#b9c2d8;padding:52px 0 56px;font-size:14px}
+footer .wrap{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:28px 64px;align-items:start}
+footer .logo{color:#fff}
+footer dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:6px 24px}
+footer dt{color:#7f8aa6}
+footer dd{margin:0}
+footer a{color:#fff}
+footer .fine{grid-column:1/-1;margin:0;padding-top:22px;border-top:1px solid #1f2b4d;font-size:12.5px;color:#7f8aa6}
+
+@media (max-width:860px){
+ body{font-size:15.5px}.wrap{padding:0 20px}
+ nav a:not(.cta){display:none}header .wrap{height:60px}
+ .hero{padding:48px 0 56px}
+ .lead{text-align:left;font-size:16px}
+ .btn{display:block;padding:15px 20px}
+ .board{grid-template-columns:1fr;margin-top:44px}
+ .col{padding:24px 20px 26px}
+ .col+.col{border-left:0;border-top:1px solid var(--line)}
+ .col.core,.col.core+.col{border-top-color:var(--b)}
+ .col:first-child{border-radius:9px 9px 0 0}.col:last-child{border-radius:0 0 9px 9px}
+ .col+.col::before{left:50%;top:-14px;margin-left:-14px;transform:rotate(90deg)}
+ .col:nth-child(2) .col-h,.col:nth-child(3) .col-h{padding-left:2px;padding-top:8px}
+ .board-note{text-align:left}
+ section{padding:60px 0}h2{font-size:1.5rem}
+ .split{grid-template-columns:1fr;gap:30px}
+ .cmp{margin-top:30px;border-bottom:0}
+ .cmp,.cmp tbody,.cmp tr,.cmp th,.cmp td{display:block;width:auto}
+ .cmp thead{display:none}
+ .cmp tbody tr{border-top:1px solid var(--line);padding:20px 0 22px}
+ .cmp tbody tr:last-child{border-bottom:1px solid var(--line)}
+ .cmp tbody th,.cmp tbody td,.cmp tbody tr:first-child th,.cmp tbody tr:first-child td{border:0}
+ .cmp tbody th{padding:0 0 6px;white-space:normal;font-size:16.5px}
+ .cmp td{padding:4px 0 12px 5.4em;position:relative}
+ .cmp td::before{content:attr(data-l);position:absolute;left:0;top:6px;font-size:12px;font-weight:400;color:var(--faint)}
+ .cmp tbody td.ours,.cmp tbody tr:first-child td.ours{border-radius:6px;padding:12px 14px 12px 42px;border-left:3px solid var(--b)}
+ .cmp td.ours::before{display:none}
+ .cmp td.ours::after{left:14px;top:17px}
+ .spec{padding:2px 20px}
+ .spec .row{grid-template-columns:1fr;gap:2px;padding:16px 0}
+ .nots li{grid-template-columns:1fr;gap:2px;padding:16px 0}
+ .points li{font-size:15px}
+ .btns{flex-direction:column;gap:12px}
+ .local{grid-template-columns:1fr;margin-top:30px}
+ .pc{padding:20px 18px 22px}
+ .pc-flow{flex-direction:column;align-items:stretch;gap:6px}
+ .pc-flow i{align-self:center;transform:rotate(90deg)}
+ .wall{height:64px}
+ .wall::before{left:50%;right:auto;top:6px;bottom:6px;border-top:0;border-left:1.5px dashed #b4bfd6}
+ .srv{padding:20px 18px}
+ .reg{padding:60px 0}
+ .reg .wrap{grid-template-columns:1fr;gap:36px}
+ .gform{height:2360px;margin:0 -8px;width:calc(100% + 16px)}
+ .reg .wrap>div:first-child{position:static}
+ summary{padding:17px 40px 17px 0}
+ details p{padding:0 0 18px}
+ footer .wrap{grid-template-columns:1fr;gap:24px}
+ footer dl{grid-template-columns:1fr;gap:0}
+ footer dt{margin-top:10px}
+}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+ <a class="logo" href="#top"><span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M1.5 4.5h17M10 4.5V19" fill="none" stroke="#fff" stroke-width="2.2"/><path d="M2.5 9.5h5M12.5 14.5h5" fill="none" stroke="#fff" stroke-width="1.8" opacity=".9"/></svg></span>カブシワケ</a>
+ <nav><a href="#diff">手作業との違い</a><a href="#plan">対応の予定</a><a href="#faq">よくある質問</a><a class="cta" href="#register">事前登録</a></nav>
+</div></header>
+<main id="top">
+<div class="hero"><div class="wrap">
+ <p class="status">事前登録受付中（公開時期は未定）</p>
+ <h1><span class="nw">法人口座の株取引</span> <span class="nw">仕訳ツール</span></h1>
+ <p class="lead">証券会社の取引履歴から、会計ソフトに取り込める仕訳を作ります。資産管理会社など、法人で株を売買している方のためのツールです。</p>
+ <ul class="points">
+  <li>SBI証券・楽天証券の取引履歴に対応予定</li>
+  <li><span class="nw">簿価は移動平均法で計算し、</span><span class="nw">根拠を1行ずつ表示</span></li>
+  <li><span class="nw">freee会計・マネーフォワード クラウド会計・</span><span class="nw">弥生会計の形式に対応予定</span></li>
+ </ul>
+ <div class="btns"><a class="btn" href="#register">事前登録する</a><a class="btn ghost" href="#example">出力の例を見る</a></div>
+ <p class="btn-note">事前登録は、選ぶだけの質問が5つ。30秒ほどで終わります。</p>
+
+ <div class="board num" id="example">
+  <div class="col">
+   <p class="col-h"><b>証券会社の取引履歴</b><small>ダウンロードしたファイル</small></p>
+   <table><thead><tr><th>約定日</th><th>取引</th><th class="r">株数</th><th class="r">単価</th></tr></thead><tbody>
+    <tr><td>4/10</td><td>買付</td><td class="r">100</td><td class="r">1,000</td></tr>
+    <tr><td>5/20</td><td>買付</td><td class="r">100</td><td class="r">1,200</td></tr>
+    <tr><td>6/15</td><td>売却</td><td class="r">150</td><td class="r">1,300</td></tr></tbody></table>
+   <p class="col-foot">銘柄：例示商事</p>
+  </div>
+  <div class="col core">
+   <p class="col-h"><b>カブシワケ</b><small>簿価と売却損益を計算</small></p>
+   <dl>
+    <div class="item"><dt>平均単価（移動平均法）</dt><dd><b>1,100円</b><span>（100,000 ＋ 120,000）÷ 200株</span></dd></div>
+    <div class="item"><dt>売却原価</dt><dd><b>165,000円</b><span>1,100円 × 150株</span></dd></div>
+    <div class="item"><dt>売却益</dt><dd><b>30,000円</b><span>195,000 − 165,000</span></dd></div>
+   </dl>
+  </div>
+  <div class="col">
+   <p class="col-h"><b>会計ソフト用の仕訳</b><small>取り込めるファイルで保存</small></p>
+   <table><thead><tr><th>日付</th><th>借方</th><th>貸方</th><th class="r">金額</th></tr></thead><tbody>
+    <tr><td>4/10</td><td>有価証券</td><td>預け金</td><td class="r">100,000</td></tr>
+    <tr><td>5/20</td><td>有価証券</td><td>預け金</td><td class="r">120,000</td></tr>
+    <tr><td>6/15</td><td>預け金</td><td>有価証券<br>有価証券売却益</td><td class="r">165,000<br>30,000</td></tr></tbody></table>
+  </div>
+ </div>
+ <p class="board-note">数字は説明用の例です。</p>
+</div></div>
+
+<section id="diff"><div class="wrap">
+ <h2>手作業の場合との違い</h2>
+ <p class="h2-lead">表計算ソフトで簿価を管理し、会計ソフトへ手で入力している場合との比較です。</p>
+ <table class="cmp">
+  <thead><tr><th></th><th>手作業の場合</th><th class="ours">カブシワケ</th></tr></thead>
+  <tbody>
+   <tr><th scope="row">簿価の計算</th><td data-l="手作業">同じ銘柄を買うたびに、平均の単価を表計算ソフトで計算し直す</td><td class="ours" data-l="カブシワケ">取引履歴から、銘柄ごとの簿価を計算</td></tr>
+   <tr><th scope="row">仕訳の入力</th><td data-l="手作業">売買のたびに、会計ソフトへ1件ずつ入力する</td><td class="ours" data-l="カブシワケ">会計ソフトに取り込めるファイルで出力</td></tr>
+   <tr><th scope="row">配当</th><td data-l="手作業">入金された額と、差し引かれた源泉所得税を分けて入力する</td><td class="ours" data-l="カブシワケ">配当と源泉所得税を分けた仕訳を出力</td></tr>
+   <tr><th scope="row">確かめ</th><td data-l="手作業">表計算ソフトの式を自分で見直す</td><td class="ours" data-l="カブシワケ">簿価がどの取引から決まったかを、1行ずつ表示</td></tr>
+  </tbody>
+ </table>
+</div></section>
+
+<section id="plan" class="tint"><div class="wrap split">
+ <div>
+  <h2>対応の予定</h2>
+  <p class="h2-lead">最初の版は、次の範囲から始める予定です。</p>
+  <p class="side-note">対応の順番は、事前登録でいただいた回答をもとに決めます。</p>
+ </div>
+ <dl class="spec">
+  <div class="row"><dt>証券会社</dt><dd>SBI証券、楽天証券</dd></div>
+  <div class="row"><dt>取引</dt><dd>国内株式の現物の売買、配当</dd></div>
+  <div class="row"><dt>会計ソフト</dt><dd><span class="nw">freee会計、</span><span class="nw">マネーフォワード クラウド会計、</span><span class="nw">弥生会計</span></dd></div>
+  <div class="row"><dt>簿価の計算方法</dt><dd>移動平均法<small>総平均法を届け出ている会社にも対応する予定です。</small></dd></div>
+  <div class="row later"><dt>あとから対応するもの</dt><dd><span class="nw">外国株式、</span><span class="nw">投資信託、</span><span class="nw">信用取引、</span><span class="nw">期末の時価評価</span></dd></div>
+ </dl>
+</div></section>
+
+<section id="accountant"><div class="wrap split">
+ <div>
+  <h2><span class="nw">顧問の税理士に</span><span class="nw">そのまま渡せる</span></h2>
+  <p class="h2-lead">税理士の仕事を置き換えるものではありません。記帳の下準備を引き受けるツールです。</p>
+ </div>
+ <ul class="nots">
+  <li><b>仕訳のファイル</b><span>会計ソフトに取り込める形式で保存し、そのまま渡せる形にする予定です。</span></li>
+  <li><b>簿価の計算の明細</b><span>簿価がどの取引から決まったかを、1行ずつ確かめられる明細を付ける予定です。</span></li>
+  <li><b>勘定科目</b><span>会社や税理士の処理に合わせて、変えられるようにする予定です。</span></li>
+ </ul>
+</div></section>
+
+<section id="data" class="tint"><div class="wrap">
+ <h2><span class="nw">取引データを</span><span class="nw">外部に送らない設計</span></h2>
+ <p class="h2-lead">取引履歴のファイルは、お使いのブラウザの中だけで読み込み、計算する作りにする予定です。</p>
+ <div class="local">
+  <div class="pc">
+   <p class="box-h">お使いのパソコン（ブラウザの中）</p>
+   <div class="pc-flow"><span>取引履歴のファイル</span><i aria-hidden="true"></i><span>簿価の計算</span><i aria-hidden="true"></i><span>仕訳のファイル</span></div>
+  </div>
+  <div class="wall"><span>送りません</span></div>
+  <div class="srv">
+   <p class="box-h">外部のサーバー</p>
+   <p>取引履歴も、計算の結果も、送らない作りにします。</p>
+  </div>
+ </div>
+ <p class="side-note">事前登録でお預かりするのは、メールアドレスと選択式の回答だけです。</p>
+</div></section>
+
+<section id="scope"><div class="wrap split">
+ <div>
+  <h2>このツールが<span class="nw">行わないこと</span></h2>
+  <p class="h2-lead">カブシワケは、計算と記録のためのツールです。</p>
+  <p class="side-note">計算方法は、税理士の確認を受けてから公開します。</p>
+ </div>
+ <ul class="nots">
+  <li><b>会計処理の判断</b><span>有価証券の区分（売買目的かどうか）などの判断は行いません。顧問の税理士にご確認ください。</span></li>
+  <li><b>税務の相談、申告書の作成</b><span>税理士の業務にあたることは行いません。</span></li>
+  <li><b>投資の助言</b><span>銘柄の推奨や、売買の判断に関わる助言は行いません。</span></li>
+ </ul>
+</div></section>
+
+<div id="register" class="reg"><div class="wrap">
+ <div>
+  <h2>事前登録</h2>
+  <p>公開が決まったら、メールでお知らせします。使っている証券会社や会計ソフトをうかがい、対応の順番を決める参考にします。</p>
+  <ul>
+   <li>必須はメールアドレスだけです。</li>
+   <li>メールアドレスは、カブシワケのお知らせ以外には使いません。</li>
+   <li>法人名はうかがいません。</li>
+  </ul>
+ </div>
+ <div class="formwrap">
+  <iframe class="gform" src="https://docs.google.com/forms/d/e/1FAIpQLSc-tg_PUjoRQJBsU4t1YzaFJGqizfB53_egNGD5_wAUHeMtzg/viewform?embedded=true" title="カブシワケ 事前登録フォーム" loading="lazy">読み込んでいます…</iframe>
+  <p class="form-alt">フォームが表示されない場合は、<a href="https://docs.google.com/forms/d/e/1FAIpQLSc-tg_PUjoRQJBsU4t1YzaFJGqizfB53_egNGD5_wAUHeMtzg/viewform" target="_blank" rel="noopener">こちらから開いてください</a>。</p>
+ </div>
+</div></div>
+
+<section id="faq"><div class="wrap split">
+ <div><h2>よくある質問</h2></div>
+ <div class="faq">
+  <details><summary>いつ公開されますか。</summary><p>未定です。事前登録の状況を見て、開発の時期を決めます。登録いただいた方には、メールでお知らせします。</p></details>
+  <details><summary>料金はいくらですか。</summary><p>未定です。月額制を考えています。事前登録でうかがった内容をもとに決めます。</p></details>
+  <details><summary>簿価は、どの方法で計算しますか。</summary><p>移動平均法で計算します。法人税では、算出方法を届け出ていない場合、有価証券の1単位あたりの帳簿価額は移動平均法で計算することになっています（<a href="https://www.nta.go.jp/taxes/tetsuzuki/shinsei/annai/hojin/annai/1554_18.htm" rel="noopener">国税庁「有価証券の一単位当たりの帳簿価額の算出方法の届出」</a>）。総平均法を届け出ている会社にも対応する予定です。</p></details>
+  <details><summary>取引履歴のファイルは、外部に送られますか。</summary><p>ブラウザの中だけで計算し、ファイルを外部に送らない作りにする予定です。</p></details>
+  <details><summary>税理士に記帳を依頼している場合も使えますか。</summary><p>使えます。仕訳のファイルと簿価の計算の明細を、そのまま税理士に渡せる形にする予定です。</p></details>
+  <details><summary>個人の口座でも使えますか。</summary><p>法人の口座が対象です。外資系企業の株式報酬（RSU・ESPP）を個人で申告する方には、<a href="https://vestyen.github.io/" rel="noopener">VestYen</a> を用意しています。</p></details>
+ </div>
+</div></section>
+</main>
+
+<footer><div class="wrap">
+ <a class="logo" href="#top"><span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M1.5 4.5h17M10 4.5V19" fill="none" stroke="#fff" stroke-width="2.2"/><path d="M2.5 9.5h5M12.5 14.5h5" fill="none" stroke="#fff" stroke-width="1.8" opacity=".9"/></svg></span>カブシワケ</a>
+ <dl>
+  <dt>運営</dt><dd>Clearcount（クリアカウント）</dd>
+  <dt>お問い合わせ</dt><dd><a href="mailto:clearcount.support@gmail.com">clearcount.support@gmail.com</a></dd>
+  <dt>同じ運営のツール</dt><dd><a href="https://vestyen.github.io/" rel="noopener">VestYen</a>（RSU・ESPPの確定申告 計算ツール）</dd>
+ </dl>
+ <p class="fine">カブシワケは開発前の段階です。このページの内容は予定で、変わることがあります。</p>
+</div></footer>
+</body>
+</html>
