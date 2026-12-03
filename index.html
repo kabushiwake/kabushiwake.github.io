@@ -75,9 +75,11 @@ h1{font-weight:700;font-size:clamp(2rem,4.7vw,3.3rem);line-height:1.32;letter-sp
 .core dd span{display:block;color:#d6e0f8;font-size:12px;margin-top:1px}
 .board-note{margin:16px 2px 0;font-size:12px;color:var(--faint);text-align:right}
 
-.points{list-style:none;margin:26px auto 0;padding:0;width:fit-content;max-width:100%;text-align:left}
-.points li{position:relative;padding:5px 0 5px 30px;font-size:15.5px;font-weight:500}
-.points li::before{content:"";position:absolute;left:0;top:10px;width:18px;height:18px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Cpath d='M3.5 9.5l3.6 3.6 7.4-7.8' fill='none' stroke='%231a44b4' stroke-width='2'/%3E%3C/svg%3E")}
+.points{margin:30px auto 0;max-width:960px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr) minmax(0,1.3fr);border-top:1px solid var(--line);border-bottom:1px solid var(--line);text-align:left}
+.points>div{padding:14px 22px 16px}
+.points>div+div{border-left:1px solid var(--line)}
+.points dt{font-size:12.5px;color:var(--faint);letter-spacing:.02em}
+.points dd{margin:3px 0 0;font-size:15px;font-weight:700;line-height:1.6}
 .btns{margin-top:34px;display:flex;justify-content:center;gap:14px;flex-wrap:wrap}
 .btns .btn{margin-top:0}
 .btn.ghost{background:#fff;color:var(--b);box-shadow:inset 0 0 0 1.5px var(--b)}
@@ -111,8 +113,7 @@ h2{font-weight:700;font-size:1.9rem;letter-spacing:.02em;line-height:1.45;font-f
 .cmp tbody tr:first-child th,.cmp tbody tr:first-child td{border-top:1px solid var(--line)}
 .cmp tbody th{width:10em;white-space:nowrap;padding-left:0}
 .cmp td{color:var(--sub)}
-.cmp td.ours{background:var(--pale);color:var(--ink);font-weight:700;position:relative;padding-left:54px}
-.cmp td.ours::after{content:"";position:absolute;left:24px;top:24px;width:18px;height:18px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Cpath d='M3.5 9.5l3.6 3.6 7.4-7.8' fill='none' stroke='%231a44b4' stroke-width='2'/%3E%3C/svg%3E")}
+.cmp td.ours{background:var(--pale);color:var(--ink);font-weight:700;position:relative;padding-left:24px}
 
 .spec{margin:0;background:#fff;border:1px solid var(--line);border-radius:10px;padding:4px 30px}
 .spec .row{display:grid;grid-template-columns:11em 1fr;gap:6px 24px;padding:20px 0;border-top:1px solid var(--line2)}
@@ -132,8 +133,7 @@ h2{font-weight:700;font-size:1.9rem;letter-spacing:.02em;line-height:1.45;font-f
 .reg h2{color:#fff}
 .reg p{margin:16px 0 0;color:#cfd8ee}
 .reg ul{list-style:none;margin:26px 0 0;padding:0;border-top:1px solid rgba(255,255,255,.18)}
-.reg li{position:relative;padding:12px 0 12px 30px;color:#fff;font-size:15px;border-bottom:1px solid rgba(255,255,255,.18)}
-.reg li::before{content:"";position:absolute;left:2px;top:17px;width:18px;height:18px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Cpath d='M3.5 9.5l3.6 3.6 7.4-7.8' fill='none' stroke='%239db7ff' stroke-width='2'/%3E%3C/svg%3E")}
+.reg li{position:relative;padding:12px 0;color:#fff;font-size:15px;border-bottom:1px solid rgba(255,255,255,.18)}
 .formwrap{align-self:start}
 .gform{display:block;width:100%;height:2080px;border:0;border-radius:10px;background:#fff}
 .form-alt{margin:14px 0 0!important;font-size:13.5px;color:#cfd8ee!important}
@@ -183,13 +183,15 @@ footer .fine{grid-column:1/-1;margin:0;padding-top:22px;border-top:1px solid #1f
  .cmp tbody th{padding:0 0 6px;white-space:normal;font-size:16.5px}
  .cmp td{padding:4px 0 12px 5.4em;position:relative}
  .cmp td::before{content:attr(data-l);position:absolute;left:0;top:6px;font-size:12px;font-weight:400;color:var(--faint)}
- .cmp tbody td.ours,.cmp tbody tr:first-child td.ours{border-radius:6px;padding:12px 14px 12px 42px;border-left:3px solid var(--b)}
- .cmp td.ours::before{display:none}
- .cmp td.ours::after{left:14px;top:17px}
+ .cmp tbody td.ours,.cmp tbody tr:first-child td.ours{border-radius:0 6px 6px 0;padding:12px 14px 12px 5.4em;border-left:3px solid var(--b)}
+ .cmp td.ours::before{left:14px;top:14px;color:var(--b);font-weight:700}
  .spec{padding:2px 20px}
  .spec .row{grid-template-columns:1fr;gap:2px;padding:16px 0}
  .nots li{grid-template-columns:1fr;gap:2px;padding:16px 0}
- .points li{font-size:15px}
+ .points{grid-template-columns:1fr}
+ .points>div{padding:11px 2px 12px;display:grid;grid-template-columns:6.5em 1fr;gap:10px;align-items:baseline}
+ .points>div+div{border-left:0;border-top:1px solid var(--line2)}
+ .points dd{margin:0}
  .btns{flex-direction:column;gap:12px}
  .local{grid-template-columns:1fr;margin-top:30px}
  .pc{padding:20px 18px 22px}
@@ -220,11 +222,11 @@ footer .fine{grid-column:1/-1;margin:0;padding-top:22px;border-top:1px solid #1f
  <p class="status">事前登録受付中（公開時期は未定）</p>
  <h1><span class="nw">法人口座の株取引</span> <span class="nw">仕訳ツール</span></h1>
  <p class="lead">証券会社の取引履歴から、会計ソフトに取り込める仕訳を作ります。資産管理会社など、法人で株を売買している方のためのツールです。</p>
- <ul class="points">
-  <li>SBI証券・楽天証券の取引履歴に対応予定</li>
-  <li><span class="nw">簿価は移動平均法で計算し、</span><span class="nw">根拠を1行ずつ表示</span></li>
-  <li><span class="nw">freee会計・マネーフォワード クラウド会計・</span><span class="nw">弥生会計の形式に対応予定</span></li>
- </ul>
+ <dl class="points">
+  <div><dt>証券会社</dt><dd>SBI証券、楽天証券</dd></div>
+  <div><dt>簿価の計算</dt><dd>移動平均法。<span class="nw">根拠を1行ずつ表示</span></dd></div>
+  <div><dt>会計ソフト</dt><dd><span class="nw">freee会計、</span><span class="nw">マネーフォワード、</span><span class="nw">弥生会計</span></dd></div>
+ </dl>
  <div class="btns"><a class="btn" href="#register">事前登録する</a><a class="btn ghost" href="#example">出力の例を見る</a></div>
  <p class="btn-note">事前登録は、選ぶだけの質問が5つ。30秒ほどで終わります。</p>
 
